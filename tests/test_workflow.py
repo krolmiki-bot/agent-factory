@@ -85,6 +85,14 @@ class WorkflowTests(unittest.TestCase):
             "new", "--task", "example", "--reviewers", "", expected=2
         ))
 
+    def test_refuse_single_reviewer(self):
+        output = self.call(
+            "new", "--task", "example", "--reviewers", "sceptic", expected=2
+        )
+        self.assertIn("REFUSED: provide at least two distinct reviewer names", output)
+        self.assertFalse((self.run_dir / "run.json").exists())
+        self.assertEqual(read_events(self.run_dir)[-1]["result"], "refused")
+
     def test_refuse_invalid_task_slug(self):
         self.assertIn("task slug", self.call("new", "--task", "../example", expected=2))
 
@@ -158,6 +166,26 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(event["result"], "refused")
         self.assertEqual(event["sha"], "sha1")
         self.assertEqual(result.stdout.strip(), "REFUSED: " + event["reason"])
+
+    def test_refuse_corrupted_event_log_with_line_number(self):
+        self.new()
+        journal = self.run_dir / "events.jsonl"
+        first_event = journal.read_bytes()
+        for bad_line in (b"\n", b"{", b"[]\n", b"{}\n", b"\xff\n"):
+            with self.subTest(bad_line=bad_line):
+                journal.write_bytes(first_event + bad_line)
+                result = subprocess.run(
+                    [sys.executable, "-m", "factory", "status", "--run", str(self.run_dir)],
+                    cwd=ROOT, capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stderr, "")
+                self.assertEqual(result.stdout, "REFUSED: corrupted event log at line 2\n")
+                contents = journal.read_bytes()
+                self.assertTrue(contents.startswith(first_event + bad_line))
+                refusal = json.loads(contents.split(b"\n")[-2])
+                self.assertEqual(refusal["result"], "refused")
+                self.assertEqual(refusal["reason"], "corrupted event log at line 2")
 
     def test_events_have_required_fields_and_injected_time(self):
         self.built()

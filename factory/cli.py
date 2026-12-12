@@ -42,10 +42,11 @@ def create_run(config, args):
 
     reviewers = [name.strip() for name in args.reviewers.split(",")]
     if (
-        any(not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name) for name in reviewers)
+        len(reviewers) < 2
+        or any(not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name) for name in reviewers)
         or len(set(reviewers)) != len(reviewers)
     ):
-        raise Refused("provide distinct reviewer names separated by commas")
+        raise Refused("provide at least two distinct reviewer names separated by commas")
 
     pending = config.with_suffix(".tmp")
     pending.write_text(
@@ -103,12 +104,11 @@ def transition(args, state, reviewers):
 def run_command(args, clock):
     config = args.run / "run.json"
     state = State()
-    for event in read_events(args.run):
-        state.apply(event)
-
     actor = getattr(args, "reviewer", args.command)
     sha = getattr(args, "sha", "")
     try:
+        for event in read_events(args.run):
+            state.apply(event)
         if args.command == "new":
             create_run(config, args)
             result, round_number, message = "created", 0, f"Brief: {args.task}"

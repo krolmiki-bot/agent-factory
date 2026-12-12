@@ -2,7 +2,7 @@
 
 - Run `make test` to check the workflow.
 - Run `make demo` to replay the recorded task.
-- Run `make quickstart` for the demo and the status command.
+- Run `make quickstart` to replay the demo and print the status command to run next.
 - Run `make clean` to remove generated output.
 - Use `python3 -m factory --help` for the CLI.
 

@@ -50,8 +50,24 @@ def read_events(run: Path):
     path = run / "events.jsonl"
     if not path.exists():
         return []
-    with path.open(encoding="utf-8") as journal:
-        return [json.loads(line) for line in journal]
+    required = ("at", "actor", "phase", "sha", "result")
+    events = []
+    with path.open("rb") as journal:
+        for number, line in enumerate(journal, start=1):
+            message = f"corrupted event log at line {number}"
+            try:
+                event = json.loads(line.decode("utf-8"))
+            except (UnicodeDecodeError, ValueError, RecursionError):
+                raise Refused(message) from None
+            if not isinstance(event, dict) or any(
+                not isinstance(event.get(key), str) for key in required
+            ):
+                raise Refused(message)
+            if event["phase"] == "build" and event["result"] != "refused":
+                if type(event.get("round")) is not int or event["round"] < 1:
+                    raise Refused(message)
+            events.append(event)
+    return events
 
 
 def append_event(run: Path, clock, actor, phase, sha, result, round_number, reason=""):
@@ -65,5 +81,11 @@ def append_event(run: Path, clock, actor, phase, sha, result, round_number, reas
     }
     if reason:
         event["reason"] = reason
-    with (run / "events.jsonl").open("a", encoding="utf-8") as journal:
-        journal.write(json.dumps(event) + "\n")
+    with (run / "events.jsonl").open("a+b") as journal:
+        # Preserve a partial last line and put the new event on its own line.
+        separator = b""
+        if journal.tell():
+            journal.seek(-1, 2)
+            if journal.read(1) != b"\n":
+                separator = b"\n"
+        journal.write(separator + (json.dumps(event) + "\n").encode("utf-8"))
