@@ -1,0 +1,11 @@
+# Working on Agent Factory
+
+- Run `make test` to check the workflow.
+- Run `make demo` to replay the recorded task.
+- Run `make quickstart` for the demo and the status command.
+- Run `make clean` to remove generated output.
+- Use `python3 -m factory --help` for the CLI.
+
+Use only the Python standard library. Work offline and use synthetic examples.
+Never weaken a refusal to make a test pass. Keep events append-only.
+Keep credentials, personal information and local paths out of tracked files.
