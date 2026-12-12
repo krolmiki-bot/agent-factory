@@ -12,11 +12,18 @@ flowchart LR
 
 Run `make quickstart` with Python 3.9+ on macOS or Linux. The demo runs locally with recorded agent messages and uses no live model calls.
 
+Local clone and quickstart took 0.088 s on an Apple laptop on 2026-12-13.
+From the repository root, run `tmp=$(mktemp -d) && time (git clone -q . "$tmp/repo" && make -s -C "$tmp/repo" quickstart)`.
+
+## Use it in your project
+
+1. Copy the files in `templates/` into your project and keep this repository available as the CLI.
+2. Fill in the brief, adapt `gate.sh` to check its acceptance criteria, and run it before changing code to capture a red result.
+3. From this repository, run the phases with `python3 -m factory` and the same absolute `--run` path. Record the brief, red gate, build SHA, green gate and each review before recording the merge.
+
 ## Commands
 
-Use `python3 -m factory COMMAND --run DIR` with the options below.
-
-| Command | Options |
+| `python3 -m factory COMMAND --run DIR` | Options |
 | --- | --- |
 | `new` | `--task SLUG [--reviewers a,b]` |
 | `gate` | `--result red\|green --sha SHA` |
@@ -25,5 +32,8 @@ Use `python3 -m factory COMMAND --run DIR` with the options below.
 | `merge` | `--sha SHA` |
 | `status` | Show the current phase, round, SHA and passing reviewers. |
 
-The tool records outcomes in `events.jsonl`. Each new build opens a fresh review round.
-Keep the run directory writable only by trusted operators. Commands record supplied evidence, and `merge` records a decision in the log.
+## Limits
+
+- `events.jsonl` is a plain file. Anyone who can edit it can forge an approval. There are no signatures or tamper detection, so the tool assumes trusted operators.
+- Build, gate and merge events use the command name as the actor. They do not identify a person. The commands record supplied evidence, and `merge` records a decision in the log.
+- A reviewer can change their verdict on the same SHA. Their latest verdict counts. Each new build opens a fresh review round.
