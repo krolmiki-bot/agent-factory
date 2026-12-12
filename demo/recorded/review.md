@@ -1,2 +1,2 @@
-Sceptic: I tried an ID containing only spaces. The import accepted it.
-Second reviewer: The required column and row number checks passed in my sample.
+Sceptic: Split same-day refunds for one customer bypass the approval limit.
+Second reviewer: The single-request cases trigger approval as expected.

@@ -1,1 +1,1 @@
-Builder: I trim the ID before checking it and added a regression test for an ID made of spaces.
+Builder: I now check each customer’s daily total and added a split-refund test.

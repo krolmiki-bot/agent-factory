@@ -9,3 +9,7 @@
 Use only the Python standard library. Work offline and use synthetic examples.
 Never weaken a refusal to make a test pass. Keep events append-only.
 Keep credentials, personal information and local paths out of tracked files.
+
+## Lessons
+
+- [2026-12-13, screenshots] Chrome needs a local profile socket and cannot nest its sandbox in the macOS restriction → block IP traffic and render only the generated local HTML inside that restriction → rerun `python3 scripts/screenshots.py` and inspect both PNGs.

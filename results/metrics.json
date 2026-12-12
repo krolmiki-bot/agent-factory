@@ -1,0 +1,19 @@
+{
+  "first_pass": 66,
+  "first_pass_rate_pct": 59,
+  "gate_red_recorded": 82,
+  "median_hours_open_to_merge": 0.9,
+  "median_lines_changed": 212.0,
+  "rounds_distribution": {
+    "1": 71,
+    "2": 24,
+    "3": 12,
+    "4": 1,
+    "5": 2,
+    "6": 1,
+    "9": 1
+  },
+  "rounds_max": 9,
+  "rounds_mean": 1.64,
+  "runs": 112
+}

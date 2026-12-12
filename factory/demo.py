@@ -29,7 +29,7 @@ def play(run, recorded):
 
     print("Recorded demo (synthetic)")
     message("brief")
-    step("new", "--task", "validate-csv-import")
+    step("new", "--task", "review-refunds-above-limit")
     step("build", "--sha", "sha1", expected=2)
     step("gate", "--result", "red", "--sha", "base")
     message("build")
@@ -37,7 +37,7 @@ def play(run, recorded):
     step("gate", "--result", "green", "--sha", "sha1")
     message("review")
     step("review", "--reviewer", "sceptic", "--verdict", "fail", "--sha", "sha1",
-         "--reason", "A whitespace-only ID still gets through.")
+         "--reason", "Split same-day refunds bypass the approval limit.")
     step("review", "--reviewer", "second", "--verdict", "pass", "--sha", "sha1")
     step("merge", "--sha", "sha1", expected=2)
     message("fix")

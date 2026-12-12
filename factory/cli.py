@@ -20,7 +20,11 @@ def parse_args(argv):
             command.add_argument("--sha", required=True)
         if name == "new":
             command.add_argument("--task", required=True)
-            command.add_argument("--reviewers", default="sceptic,second")
+            command.add_argument(
+                "--reviewers",
+                default="sceptic,second",
+                help="comma-separated names of required reviewers (default: %(default)s)",
+            )
         elif name == "gate":
             command.add_argument("--result", choices=("red", "green"), required=True)
         elif name == "review":

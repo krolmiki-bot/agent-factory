@@ -1,0 +1,13 @@
+repos:
+  - repo: local
+    hooks:
+      - id: tests
+        name: Run unit tests
+        entry: make test
+        language: system
+        pass_filenames: false
+      - id: gitleaks
+        name: Check staged changes for secrets
+        entry: gitleaks git --staged --redact
+        language: system
+        pass_filenames: false
