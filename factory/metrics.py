@@ -132,7 +132,7 @@ def main(argv=None, *, root=ROOT):
     )
     print(f"Median time from PR opening to merge: {metrics['median_hours_open_to_merge']:.1f} hours")
     print(f"Median lines changed: {metrics['median_lines_changed']:g}")
-    print(f"Failing check recorded before the fix: {metrics['gate_red_recorded']}/{runs}")
+    print(f"PR descriptions mentioning a red (failing) check: {metrics['gate_red_recorded']}/{runs}")
     print("Wrote results/metrics.json")
     return 0
 

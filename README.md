@@ -1,6 +1,6 @@
 # Agent Factory
 
-Agent Factory is a command-line workflow for software changes written by AI coding agents. It refuses to record a merge unless the same commit passed the gate and both reviews.
+Agent Factory is a command-line workflow for software changes written by AI coding agents. It refuses to record a merge unless the same commit passed the gate and both reviews. The actual Git merge stays with a person.
 
 ## The problem
 
@@ -12,7 +12,7 @@ A team hands a coding task to an AI agent and gets back “done.” When someone
 
 Write the brief, record a failing acceptance check before the build, then repeat the same check on the proposed commit. Two named reviewers must pass that version. Assign them independently: the CLI checks the recorded reviewer names, and it has no way to verify that two different people did the reviews or that they worked independently. A new build needs a fresh gate result and fresh reviews.
 
-> **Recorded results.** 66 of 112 reviewed changes passed on the first verdict (59%). Median time from opening to merge was 0.9 hours. Reproduce these figures with `make metrics`.
+> **Recorded results.** 66 of 112 selected merged PRs passed the first AI reviewer's verdict without findings (59%). Median time from opening to merge was 0.9 hours. Reproduce these figures with `make metrics`.
 > These figures describe selected changes from one project. They cannot establish that the workflow improved quality or speed.
 
 ![Demo output showing a refused merge, a refused stale approval, and a merge after both reviewers pass the fixed refund rule](docs/img/demo.png)
@@ -51,7 +51,7 @@ flowchart LR
 
 With Python 3 and Make on macOS or Linux, run `make quickstart` from the repository root. It replays a recorded task locally. It needs no API key or paid calls.
 
-On an Apple laptop, quickstart and the local clone together took well under a second (0.09–0.13 s in 3 fresh-clone runs on 2026-12-13). Repeat from the repository root in Bash.
+Quickstart runs locally in under a second and makes no network calls (3 fresh-clone runs on an Apple laptop, 2026-12-13). To repeat the measurement, run from the repository root in Bash:
 
 ```bash
 for run in 1 2 3; do
@@ -92,7 +92,7 @@ The CSV uses sequential IDs in opening order. It keeps the ISO week of opening, 
 | Clean first pass | 66 of 112 (59%) |
 | Mean / maximum recorded verdicts per PR | 1.64 / 9 |
 | Median time from opening to merge | 0.9 hours |
-| Failing check recorded before the fix | 82 |
+| PR description mentions a red (failing) check | 82 |
 | Median lines changed | 212 |
 
 | Recorded verdicts per PR | Runs |
@@ -102,18 +102,18 @@ The CSV uses sequential IDs in opening order. It keeps the ISO week of opening, 
 | 3 | 12 |
 | 4+ | 5 |
 
-Each run is one PR. A clean first pass means the first recorded AI reviewer verdict found no problems. The sample tracks review outcomes and contains no production defect data. A red gate counts when the PR description shows a failing check before the fix. Otherwise the flag is unknown. Lines changed adds insertions and deletions.
+Each run is one PR. A clean first pass means the first recorded AI reviewer verdict found no problems. The sample tracks review outcomes and contains no production defect data. The red-gate flag is `yes` when the PR description contains the word `RED` (the author's convention for a failing check before the fix); this is a text match, not a verified test run. Otherwise the flag is `unknown`. Rounds and first pass come from the sceptic reviewer's verdicts; for PRs without them (earlier in the period), from the second AI reviewer's verdicts. Lines changed adds insertions and deletions.
 
 Run `make check-data` to verify the frozen CSV checksum. `make metrics` verifies the checksum and recomputes the tables solely from the frozen CSV. It writes the summary to [results/metrics.json](results/metrics.json). The private source is unavailable to readers, who have no way to trace individual rows back to it through this repository.
 
-![Metrics output showing the sample size, first-pass rate, review counts, time to merge, line counts and recorded failing checks](docs/img/metrics.png)
+![Metrics output showing the sample size, first-pass rate, review counts, time to merge, line counts and PR descriptions that mention a red check](docs/img/metrics.png)
 *`make metrics` recomputes the figures from the frozen review records.*
 
 To regenerate both screenshots locally with an installed Chrome, run `python3 scripts/screenshots.py`.
 
 ## Who is this for
 
-Teams that let AI agents change code or business rules can use this workflow to keep a record of what was checked and approved. A support or CRM team could use it when changing an automation rule, and an analyst could use it when changing a validation rule.
+Teams that let AI agents change code or business rules can use this workflow to keep a record of what was checked and approved. A support or CRM team could use it when changing an automation rule, and an analyst could use it when changing a validation rule. It has not been tested in a regulated environment.
 
 The event log ties the gate and both reviewers’ verdicts to one version. It depends on trusted operators and provides no signatures, verified identities or tamper detection. See the [small-team rollout guide](docs/rollout.md).
 
