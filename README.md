@@ -51,7 +51,7 @@ flowchart LR
 
 With Python 3 and Make on macOS or Linux, run `make quickstart` from the repository root. It replays a recorded task locally. It needs no API key or paid calls.
 
-Quickstart runs locally in under a second and makes no network calls (3 fresh-clone runs on an Apple laptop, 2026-12-13). To repeat the measurement, run from the repository root in Bash:
+Quickstart runs locally in about 0.1 s and makes no network calls (3 fresh-clone runs on an Apple laptop, 2026-12-13). To repeat the measurement, run from the repository root in Bash:
 
 ```bash
 for run in 1 2 3; do
